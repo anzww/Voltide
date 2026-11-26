@@ -5,14 +5,13 @@
 <h1 align="center">Voltide</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.1.5-74dd7c" alt="Version">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-000000?logo=windows&logoColor=white" alt="Platform">
   <img src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4" alt=".NET">
   <img src="https://img.shields.io/badge/size-8.3%20MB-74dd7c" alt="Size">
   <img src="https://img.shields.io/badge/license-MIT-74dd7c" alt="License">
 </p>
 
-一款轻量的 Windows 托盘工具，在一块面板中显示 2.4G 无线外设（键盘与鼠标）的电量，无需安装任何厂商软件。
+一款轻量的 Windows 托盘工具，在一块面板中显示 2.4G 无线与蓝牙外设（键盘、鼠标与耳机）的电量，无需安装任何厂商软件。
 
 目前已内置罗技、迈丛、ROG 三家适配器。这是作者手头拥有的设备，而非工具的能力边界：适配层被设计成「支持一个新品牌 = 新增一个独立的类」。
 
@@ -48,6 +47,7 @@
 | 迈丛 MCHOSE | Z75S | `258A:01BB` | 20 字节帧 |
 | 迈丛 MCHOSE | K7 V2 Ultra+ | `3837:1014` | 64 字节 |
 | 迈丛 MCHOSE | A5 V3 | VID `3837` | 65 字节 Feature |
+| 迈丛 MCHOSE | AX5 Pro / AX5 Pro Max | `2023:F024` | 65 字节 Feature，命令 `0x83` |
 | 迈丛 MCHOSE | A7 Ultra | VID `5253` | 厂商自定义 |
 | 迈丛 MCHOSE | V9 Turbo+（耳机） | — | 厂商自定义 |
 | ROG | AZOTH EXTREME（夜魔 Extreme） | `0B05:1ACE` | 64 字节帧；Omni 键鼠分离（实验性） |
@@ -67,6 +67,7 @@
 | 达尔优 DAREU | A950 AIR V2 | — | 厂商自定义 |
 | Sony | PS5 / PS5 EDGE | `054C:0CE6` / `0DF2` | HID |
 | Xbox | Series X\|S、8BitDo 等 XInput 手柄 | 槽位 0–3 | 四档电量 |
+| 蓝牙 BLE | 支持 Battery Service `0x180F` 的键盘、鼠标与耳机 | Windows 已配对设备 | 标准 GATT Battery Level `0x2A19` |
 
 > 本轮新增设备的适配由以下网友在真实硬件上逆向并验证：
 > [@RealRayTan](https://github.com/RealRayTan)（PS5）、
@@ -170,6 +171,7 @@ powershell -ExecutionPolicy Bypass -File pack.ps1 -Target dist
 - 从未上报过电量的设备在休眠时无法被查询唤醒，将显示 `--`，直至被使用。
 - **ROG Omni 键鼠分离为实验性功能**：已实现配对表读取与按报告 ID 分通道查询，作者在 Strix Scope II 96 Wireless + Harpe Ace 上验证过（100% / 3%）。若接收器配对表无应答，会回退到只读键盘通道；覆盖的鼠标型号仍有待补充。
 - 共享同一接收器的无线设备通过接收器上报，而非各自独立上报。
+- 蓝牙仅支持已配对且暴露标准 Battery Service `0x180F / 0x2A19` 的 BLE 外设；只使用厂商私有上报通道、或没有该服务的设备仍无法读取。
 - 同品牌但不同型号的设备会被识别为现有型号。适配层目前按厂商与接口特征匹配，尚未区分具体型号。
 - 迈丛与狼蛛共用 USB 标识（`3554:FA09`）。目前仅适配迈丛的查询协议，狼蛛键盘可能被识别为迈丛型号，读数也可能不正确。两者需要通过监听设备主动上报来区分，尚未实现。
 - XInput 手柄只能读到**四档**电量（满 100% / 中 50% / 低 20% / 空 5%），不是精确百分比。卡片详情会标注 `XInput 四档`，避免误读为实测值。

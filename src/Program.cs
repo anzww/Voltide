@@ -34,6 +34,12 @@ namespace Voltide
                     return;
                 }
 
+                if (args != null && args.Length > 0 && args[0] == "--bluetooth-test")
+                {
+                    RunBluetoothTest();
+                    return;
+                }
+
                 bool autoShow = false;
                 if (args != null)
                 {
@@ -113,6 +119,23 @@ namespace Voltide
                 Console.WriteLine("detail  : " + s.Reading.Detail);
                 Console.WriteLine("raw     : " + s.Reading.Raw);
                 Console.WriteLine("error   : " + s.Reading.Error);
+            }
+        }
+
+        private static void RunBluetoothTest()
+        {
+            List<Voltide.Interop.BluetoothDeviceInfo> devices =
+                Voltide.Interop.BluetoothNative.Enumerate();
+            Console.WriteLine("bluetooth battery devices: " + devices.Count);
+            foreach (Voltide.Interop.BluetoothDeviceInfo d in devices)
+            {
+                int? level = Voltide.Interop.BluetoothNative.ReadBatteryLevel(d);
+                Console.WriteLine("----------------------------------------");
+                Console.WriteLine("name    : " + d.Name);
+                Console.WriteLine("address : " + d.Address);
+                Console.WriteLine("percent : " + (level.HasValue ? level.Value + "%" : "null"));
+                Console.WriteLine("service : " + d.ServicePath);
+                Console.WriteLine("device  : " + d.DevicePath);
             }
         }
     }
